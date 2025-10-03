@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -8,12 +10,23 @@ android {
     namespace = "com.example.weatherapp"
     compileSdk = 36
 
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+
     defaultConfig {
         applicationId = "com.example.weatherapp"
         minSdk = 32
         targetSdk = 35
         versionCode = 1
         versionName = "1.0"
+
+        val prop = Properties()
+        prop.load(project.rootProject.file("local.properties").reader())
+
+        val weatherApiKey = prop.getProperty("weatherApiKey")
+        buildConfigField("String", "weatherApiKey", "\"$weatherApiKey\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -34,9 +47,7 @@ android {
     kotlinOptions {
         jvmTarget = "11"
     }
-    buildFeatures {
-        compose = true
-    }
+
 }
 
 dependencies {
@@ -53,9 +64,8 @@ dependencies {
     // ViewModel
     implementation(libs.androidx.lifecycle.viewmodel.compose)
 
-    // Retrofit
-    implementation(libs.retrofit)
-    implementation(libs.converter.gson)
+    // Gson
+    implementation(libs.gson)
 
     // Coil
     implementation(libs.coil.compose)
